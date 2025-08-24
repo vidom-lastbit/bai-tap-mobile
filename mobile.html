@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng điện thoại</title>
+</head>
+<body>
+    <h1>Mô phỏng điện thoại Nokia & iPhone</h1>
+
+    <button onclick="nokia.turnOn()">Bật Nokia</button>
+    <button onclick="iphone.turnOn()">Bật iPhone</button>
+    <br><br>
+
+    <input type="text" id="messageInput" placeholder="Soạn tin nhắn bằng Nokia">
+    <button onclick="sendMessage()">Gửi tin nhắn từ Nokia đến iPhone</button>
+    <br><br>
+
+    <button onclick="iphone.viewInbox()">Xem hộp thư đến của iPhone</button>
+    <button onclick="nokia.viewSentMessages()">Xem tin đã gửi từ Nokia</button>
+    <br><br>
+
+    <div id="output" style="white-space: pre-line; border: 1px solid #ccc; padding: 10px;"></div>
+
+    <script>
+        class Mobile {
+            constructor(name) {
+                this.name = name;
+                this.battery = 100;
+                this.isOn = false;
+                this.draftMessage = "";
+                this.inbox = [];
+                this.sentMessages = [];
+            }
+
+            turnOn() {
+                if (this.battery <= 0) {
+                    show(`${this.name} đã hết pin.`);
+                    return;
+                }
+                this.isOn = true;
+                this.useBattery();
+                show(`${this.name} đã bật.`);
+            }
+
+            useBattery() {
+                if (this.battery > 0) {
+                    this.battery--;
+                } else {
+                    this.isOn = false;
+                    show(`${this.name} đã tắt do hết pin.`);
+                }
+            }
+
+            writeMessage(message) {
+                if (!this.isOn) {
+                    show(`${this.name} chưa bật.`);
+                    return;
+                }
+                this.draftMessage = message;
+                this.useBattery();
+            }
+
+            sendMessage(receiver) {
+                if (!this.isOn) {
+                    show(`${this.name} chưa bật.`);
+                    return;
+                }
+                if (this.draftMessage === "") {
+                    show(`${this.name} chưa có tin nhắn để gửi.`);
+                    return;
+                }
+                receiver.receiveMessage(this.draftMessage, this.name);
+                this.sentMessages.push(this.draftMessage);
+                show(`${this.name} đã gửi tin nhắn: "${this.draftMessage}" đến ${receiver.name}`);
+                this.draftMessage = "";
+                this.useBattery();
+            }
+
+            receiveMessage(message, senderName) {
+                if (!this.isOn) {
+                    show(`${this.name} chưa bật.`);
+                    return;
+                }
+                this.inbox.push(`Từ ${senderName}: ${message}`);
+                this.useBattery();
+            }
+
+            viewInbox() {
+                if (!this.isOn) {
+                    show(`${this.name} chưa bật.`);
+                    return;
+                }
+                let content = `📥 Hộp thư đến của ${this.name}:\n`;
+                this.inbox.forEach((msg, i) => {
+                    content += `${i + 1}. ${msg}\n`;
+                });
+                show(content);
+                this.useBattery();
+            }
+
+            viewSentMessages() {
+                if (!this.isOn) {
+                    show(`${this.name} chưa bật.`);
+                    return;
+                }
+                let content = `📤 Tin nhắn đã gửi từ ${this.name}:\n`;
+                this.sentMessages.forEach((msg, i) => {
+                    content += `${i + 1}. ${msg}\n`;
+                });
+                show(content);
+                this.useBattery();
+            }
+        }
+
+        function show(message) {
+            document.getElementById("output").textContent = message;
+        }
+
+        let nokia = new Mobile("Nokia");
+        let iphone = new Mobile("iPhone");
+
+        function sendMessage() {
+            let msg = document.getElementById("messageInput").value;
+            nokia.writeMessage(msg);
+            nokia.sendMessage(iphone);
+        }
+    </script>
+</body>
+</html>
